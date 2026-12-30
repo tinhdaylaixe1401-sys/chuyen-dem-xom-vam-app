@@ -86,7 +86,7 @@
   </div>
 
   <script>
-    const CLIENT_KEY = "awvktmfhn3a7tret";
+    const CLIENT_KEY = "sbawsvz8i51mowszki";
     const REDIRECT_URI = window.location.origin + window.location.pathname;
     const params = new URLSearchParams(window.location.search);
     if (params.get("code")) {
@@ -94,13 +94,20 @@
         "Connected as Chuyện Đêm Xóm Vàm (@taphoagoxinh). Authorization code received.";
       document.getElementById("loginBtn").textContent = "Connected ✓";
     }
-    function connectTikTok() {
+    async function connectTikTok() {
+      const arr = new Uint8Array(32);
+      crypto.getRandomValues(arr);
+      const verifier = btoa(String.fromCharCode(...arr)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+      const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
       const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
         client_key: CLIENT_KEY,
         scope: "user.info.basic,video.upload,video.publish",
         response_type: "code",
         redirect_uri: REDIRECT_URI,
-        state: "xomvam_demo"
+        state: "xomvam_demo",
+        code_challenge: challenge,
+        code_challenge_method: "S256"
       }).toString();
       window.location.href = url;
     }
